@@ -136,3 +136,20 @@ en la cabeza y avanzar hasta el nodo cuyo `siguiente` sea la cola. Eso
 visita n-1 nodos, por eso es O(n), aunque tengamos la referencia `cola`.
 
 ---------------------------------------------------------------------------------------------------------------------------------
+## MiniReto 4: lista enlazada vs. arreglo
+
+| Operación | ListaEnlazada | Arreglo | Explicación |
+|---|---|---|---|
+| Agregar al final | O(1) | O(1) | La lista usa `cola`; el arreglo usa `push` (amortizado) |
+| Agregar al inicio | O(1) | O(n) | La lista solo mueve `cabeza`; el arreglo desplaza todos los elementos (`unshift`) |
+| Acceder a la atención k | O(n) | O(1) | La lista debe avanzar k nodos; el arreglo salta directo por índice |
+| Buscar | O(n) | O(n) | Ambas revisan elemento por elemento en el peor caso |
+| Eliminar la primera | O(1) | O(n) | La lista mueve `cabeza` si ya se conoce el nodo; el arreglo desplaza todo (`shift`) |
+
+Notas:
+- "Eliminar la primera" se refiere a la atención que está en la primera posición. Mi método `eliminar(condicion)` es O(n) porque primero busca; pero si el nodo a eliminar es la cabeza, la búsqueda termina en el primer paso, así que en ese caso concreto es O(1).
+- `push` en arreglos es O(1) amortizado: casi siempre es constante, y de vez en cuando el arreglo crece y copia sus elementos.
+
+Conclusión: la lista enlazada gana cuando se insertan o eliminan elementos al inicio con frecuencia; el arreglo gana cuando se necesita acceder por posición.
+---------------------------------------------------------------------------------------------------------------------------------
+
