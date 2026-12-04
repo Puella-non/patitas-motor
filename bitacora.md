@@ -94,3 +94,45 @@ Cambia: A.siguiente apunta a B, y cabeza pasa a A. La cola no cambia.
 Sin `cola`, agregar al final sería O(n) porque habría que recorrer toda la lista para encontrar el último nodo.
 
 ---------------------------------------------------------------------------------------------------------------------------------
+## MiniReto 3: búsqueda, inserción intermedia y eliminación
+
+### Eliminar la CABEZA
+```
+Antes:    cabeza → [A | •]──▶[B | •]──▶[C | null]   cola → [C]   tamanio: 3
+Después:  cabeza → [B | •]──▶[C | null]              cola → [C]   tamanio: 2
+```
+Cambia: cabeza avanza a B (cabeza.siguiente). Si la lista tenía un solo nodo, cola también pasa a null.
+
+### Eliminar un nodo INTERMEDIO
+```
+Antes:    cabeza → [A | •]──▶[B | •]──▶[C | null]   cola → [C]   tamanio: 3
+Después:  cabeza → [A | •]──────────▶[C | null]     cola → [C]   tamanio: 2
+```
+Cambia: anterior.siguiente (A) apunta a actual.siguiente (C). Cabeza y cola no cambian.
+
+### Eliminar la COLA
+```
+Antes:    cabeza → [A | •]──▶[B | •]──▶[C | null]   cola → [C]   tamanio: 3
+Después:  cabeza → [A | •]──▶[B | null]             cola → [B]   tamanio: 2
+```
+Cambia: anterior (B).siguiente pasa a null y cola se mueve a B.
+
+---------------------------------------------------------------------------------------------------------------------------------
+### Complejidad de las operaciones del MiniReto 3
+
+| Método | Complejidad | Por qué |
+|---|---|---|
+| `buscar` | O(n) | En el peor caso recorre los n nodos |
+| `insertarDespuesDe` | O(n) | Buscar el nodo cuesta O(n); insertar después de él es O(1) |
+| `eliminar` | O(n) | Buscar el nodo cuesta O(n); saltarlo es O(1) |
+
+### ¿Por qué eliminar la cola requiere recorrer la lista?
+
+Para eliminar la cola hay que dejar `siguiente = null` en el penúltimo
+nodo y mover `cola` hacia él. Pero en una lista simplemente enlazada cada
+nodo solo conoce al siguiente, nunca al anterior: desde la cola no hay
+flecha que lleve al penúltimo. La única forma de encontrarlo es empezar
+en la cabeza y avanzar hasta el nodo cuyo `siguiente` sea la cola. Eso
+visita n-1 nodos, por eso es O(n), aunque tengamos la referencia `cola`.
+
+---------------------------------------------------------------------------------------------------------------------------------
