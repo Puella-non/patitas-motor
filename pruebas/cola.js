@@ -1,4 +1,4 @@
-const Cola = require('../src/Cola');
+const Cola = require('../src/estructuras/Cola');
 
 function verificar(descripcion, real, esperado) {
   const ok = JSON.stringify(real) === JSON.stringify(esperado);

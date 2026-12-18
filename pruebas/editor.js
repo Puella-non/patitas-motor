@@ -1,5 +1,5 @@
-const Pila = require('../src/Pila');
-const Editor = require('../src/Editor');
+const Pila = require('../src/estructuras/Pila');
+const Editor = require('../src/dominio/Editor');
 
 function verificar(descripcion, real, esperado) {
   const ok = JSON.stringify(real) === JSON.stringify(esperado);

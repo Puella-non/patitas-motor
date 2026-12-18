@@ -1,4 +1,4 @@
-const ListaEnlazada = require('../src/ListaEnlazada');
+const ListaEnlazada = require('../src/estructuras/ListaEnlazada');
 
 // Compara dos valores e imprime si pasó o falló
 function verificar(descripcion, real, esperado) {

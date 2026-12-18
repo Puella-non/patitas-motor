@@ -477,3 +477,43 @@ En tiempo son iguales. La diferencia está en la memoria: la recursión gasta O(
 | Buscar | `buscar` iterativa | Memoria O(1) y sin riesgo de `RangeError`; la recursiva no aporta nada |
 | Imprimir al revés | `imprimirAlReves()` recursiva | La lista solo avanza hacia adelante: la iterativa necesitaría un arreglo o una pila explícita. El historial de una mascota tiene decenas de atenciones, muy lejos del límite de la pila. Si algún día supera unos miles, habría que cambiarla por la versión con arreglo |
 ---------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------
+## MiniReto 12: Patitas v1.0, cierre
+
+### Qué construí en cada MiniReto
+
+| MiniReto | Qué construí | Aprendizaje principal |
+|---|---|---|
+| 1 | `Nodo`, enlaces a mano y experimento del enlace perdido | Un nodo solo conoce al siguiente; si se pierde una flecha, lo que sigue es inalcanzable |
+| 2 | `ListaEnlazada` con `cabeza`, `cola` y `tamanio`; agregar al inicio y al final | Guardar la `cola` hace que agregar al final sea O(1) |
+| 3 | `buscar`, `insertarDespuesDe` y `eliminar` con casos borde | Eliminar la cola cuesta O(n) porque no hay referencia al nodo anterior |
+| 4 | `RegistroClinico`, `reporte.js` (v0.1) y comparación lista vs. arreglo | La lista gana en inserciones al inicio; el arreglo, en acceso por índice |
+| 5 | `Cola` FIFO con nodos y medición contra el arreglo | `desencolar` O(1) frente a `shift` O(n): 3,8 ms contra 1.523 ms con 100.000 turnos |
+| 6 | `Recepcion` con dos colas y traza manual | La prioridad se resuelve con dos colas, sin ordenar nada |
+| 7 | `Pila` y `Editor` con deshacer y rehacer | Una acción nueva debe vaciar la pila de rehacer |
+| 8 | Patitas v0.2: simulación completa de la mañana (commit `patitas v0.2`) | Integrar cola, pila y lista en un solo flujo |
+| 9 | Catálogo anidado con `contarServicios`, `listarCatalogo` y `profundidad` | Caso base + reducción + combinación; las funciones no cambian si el catálogo crece |
+| 10 | `buscarServicio`, `rutaDeServicio`, `precioPaquete` y `serviciosEnRango` | Retorno temprano, rutas con arreglos y descuento aplicado una sola vez |
+| 11 | Métodos recursivos de `ListaEnlazada` y prueba con 100.000 nodos | La recursión cuesta O(n) de pila y se desborda con `RangeError` |
+| 12 | `demo.js`, `pruebas/todo.js`, carpetas `estructuras/` y `dominio/`, README de producto | Organizar módulos y comprobar el proyecto clonándolo desde cero |
+
+### Qué estructura elegí para cada problema y por qué
+
+| Problema | Estructura elegida | Por qué |
+|---|---|---|
+| Historial de atenciones de cada mascota | `ListaEnlazada` dentro de un `Map` (mascota → lista) | Se agrega al final en O(1) con `cola`, se recorre en orden cronológico y no hay que redimensionar nada |
+| Sala de espera | `Cola` (FIFO) | El primero en llegar es el primero en salir y `desencolar` es O(1); con un arreglo, `shift` es O(n) |
+| Urgencias antes que generales | Dos `Cola` en `Recepcion` | Cada tipo respeta el orden de llegada y siempre se vacía primero urgencias, sin ordenar ni buscar |
+| Deshacer y rehacer | Dos `Pila` (LIFO) en `Editor` | Lo último que se hizo es lo primero que se revierte; apilar y desapilar son O(1) |
+| Catálogo de servicios | Estructura anidada (categoría con servicios y subcategorías) + recursión | Cada subcategoría es una categoría más pequeña, así que el mismo código sirve para cualquier número de niveles |
+| Buscar un servicio y su ruta | Recursión con retorno temprano | Se detiene al encontrarlo y la ruta se arma al volver de cada llamada |
+| Precio de un paquete | Suma recursiva auxiliar + descuento en la función principal | Si el descuento va dentro de la recursión, se aplica varias veces (631.800 en lugar de 702.000) |
+| Imprimir el historial al revés | Recursión (la pila de llamadas hace de pila) | La lista solo avanza; los historiales son cortos y no se acercan al límite de la pila |
+| Tamaño, costo total y búsqueda en el historial | Versiones iterativas (y el contador `tamanio`) | Misma velocidad que la recursión, memoria O(1) y sin riesgo de `RangeError` |
+
+### Verificación final
+- `node demo.js` muestra las cinco secciones sin errores.
+- `node pruebas/todo.js` muestra OK en las 35 pruebas (un caso normal y uno borde por estructura).
+- El repositorio se clonó en una carpeta nueva y la demostración y las pruebas funcionaron.
+- El historial de git tiene un commit por MiniReto.
+---------------------------------------------------------------------------------------------------------------------------------

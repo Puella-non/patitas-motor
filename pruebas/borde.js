@@ -1,4 +1,4 @@
-const ListaEnlazada = require('../src/ListaEnlazada');
+const ListaEnlazada = require('../src/estructuras/ListaEnlazada');
 
 function verificar(descripcion, real, esperado) {
   const ok = JSON.stringify(real) === JSON.stringify(esperado);
