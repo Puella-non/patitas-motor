@@ -229,3 +229,44 @@ mientras que con nodos crece de forma lineal.
 nada (el arreglo solo se redimensiona de vez en cuando, por eso se dice
 "amortizado").
 ---------------------------------------------------------------------------------------------------------------------------------
+## MiniReto 6: Recepción con prioridad
+
+### Traza manual (tiempos en minutos desde las 00:00; atención = 20 min)
+
+Regla: al quedar libre el consultorio en el minuto t, primero se registran
+todos los que llegaron hasta t (inclusive) y luego se llama al siguiente.
+
+| Consultorio libre | Urgencias esperando | Generales esperando | Se llama | Inicio | Fin |
+|---|---|---|---|---|---|
+| 8:00 | — | Toby | Toby | 8:00 | 8:20 |
+| 8:20 | Luna | Max, Simón | Luna | 8:20 | 8:40 |
+| 8:40 | Kira | Max, Simón, Nala | Kira | 8:40 | 9:00 |
+| 9:00 | Rocky | Max, Simón, Nala | Rocky | 9:00 | 9:20 |
+| 9:20 | — | Max, Simón, Nala | Max | 9:20 | 9:40 |
+| 9:40 | — | Simón, Nala | Simón | 9:40 | 10:00 |
+| 10:00 | — | Nala | Nala | 10:00 | 10:20 |
+
+Orden de atención: Toby, Luna, Kira, Rocky, Max, Simón, Nala.
+
+| Mascota | Llegada | Atención | Espera |
+|---|---|---|---|
+| Toby | 8:00 | 8:00 | 0 |
+| Luna | 8:10 | 8:20 | 10 |
+| Kira | 8:25 | 8:40 | 15 |
+| Rocky | 9:00 | 9:00 | 0 |
+| Max | 8:05 | 9:20 | 75 |
+| Simón | 8:20 | 9:40 | 80 |
+| Nala | 8:40 | 10:00 | 80 |
+
+Promedio urgencias: (10 + 15 + 0) / 3 = 8,33 min
+Promedio generales: (0 + 75 + 80 + 80) / 4 = 58,75 min
+
+Observación: Rocky llega a las 9:00, justo cuando Kira termina. Ya está
+esperando, así que pasa antes que Max aunque Max lleve esperando desde
+las 8:05.
+---------------------------------------------------------------------------------------------------------------------------------
+### Comparación programa vs. cálculo manual
+El programa coincidió con la traza manual en el orden de atención, las
+horas de inicio, las esperas de cada mascota y los dos promedios
+(urgencias 8,33 min, generales 58,75 min). No hubo errores que documentar.
+---------------------------------------------------------------------------------------------------------------------------------
