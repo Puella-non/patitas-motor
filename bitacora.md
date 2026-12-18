@@ -152,4 +152,80 @@ Notas:
 
 Conclusión: la lista enlazada gana cuando se insertan o eliminan elementos al inicio con frecuencia; el arreglo gana cuando se necesita acceder por posición.
 ---------------------------------------------------------------------------------------------------------------------------------
+## MiniReto 5: Cola (FIFO)
 
+### Encolar Lola, Toby y Mía
+
+```
+Inicio:         frente → null    final → null    tamanio: 0
+
+Encolar Lola:   frente → [Lola | null]
+                final  → [Lola]                  tamanio: 1
+
+Encolar Toby:   frente → [Lola | •]──▶[Toby | null]
+                final  → [Toby]                  tamanio: 2
+
+Encolar Mía:    frente → [Lola | •]──▶[Toby | •]──▶[Mía | null]
+                final  → [Mía]                   tamanio: 3
+```
+
+### Desencolar una vez (sale Lola)
+
+```
+Antes:    frente → [Lola | •]──▶[Toby | •]──▶[Mía | null]   final → [Mía]
+Después:  frente → [Toby | •]──▶[Mía | null]                final → [Mía]   tamanio: 2
+```
+Cambia: `frente` avanza a `frente.siguiente`. `final` no cambia.
+
+### Caso especial: desencolar el último
+```
+Antes:    frente → [Mía | null]   final → [Mía]
+Después:  frente → null           final → null     tamanio: 0
+```
+Cambia: si `frente` queda en null, `final` también debe quedar en null.
+---------------------------------------------------------------------------------------------------------------------------------
+### Comparación: Cola de nodos vs. arreglo (100.000 turnos)
+
+| Operación | Cola (nodos) | Arreglo (push/shift) |
+|---|---|---|
+| Encolar 100.000 | 79,5 ms | 17,3 ms |
+| Desencolar 100.000 | 3,8 ms | 1.523 ms |
+
+(Tiempos medidos con `console.time` en `pruebas/comparacion.js`; valores de mi equipo, cambian en cada ejecución.)
+
+Observaciones:
+- Desencolar con nodos fue ~400 veces más rápido que `shift()`, porque
+  `shift()` desplaza todos los elementos restantes y `desencolar()` solo
+  mueve `frente`.
+- Encolar con nodos fue más lento que `push` en esta medición. Ambos son
+  O(1), pero crear un `Nodo` por turno tiene un costo constante mayor
+  que escribir en un arreglo ya reservado. La complejidad describe cómo
+  crece el costo, no cuál operación individual es más rápida.
+- La ventaja de la cola aparece en desencolar, que es la operación que
+  más se repite en una fila de recepción.
+
+  ### Complejidad
+
+| Operación | Cola (nodos) | Arreglo |
+|---|---|---|
+| Encolar | O(1) | O(1) amortizado (`push`) |
+| Desencolar | O(1) | O(n) (`shift`) |
+| Ver frente | O(1) | O(1) |
+| Está vacía | O(1) | O(1) |
+| Tamaño | O(1) | O(1) |
+
+### Explicación de la diferencia
+
+En la cola de nodos, desencolar solo mueve `frente` al siguiente nodo:
+una asignación, sin importar cuántos turnos haya. Es O(1).
+
+En un arreglo, `shift()` quita el primer elemento y todos los demás
+deben correrse una posición a la izquierda para que el índice 0 vuelva a
+estar ocupado. Con n elementos, eso son n movimientos: O(n). Al sacar
+100.000 turnos uno por uno, el costo total crece de forma cuadrática,
+mientras que con nodos crece de forma lineal.
+
+`push` y `encolar` son equivalentes: ambos agregan al final sin mover
+nada (el arreglo solo se redimensiona de vez en cuando, por eso se dice
+"amortizado").
+---------------------------------------------------------------------------------------------------------------------------------
