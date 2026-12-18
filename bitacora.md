@@ -270,3 +270,52 @@ El programa coincidió con la traza manual en el orden de atención, las
 horas de inicio, las esperas de cada mascota y los dos promedios
 (urgencias 8,33 min, generales 58,75 min). No hubo errores que documentar.
 ---------------------------------------------------------------------------------------------------------------------------------
+## MiniReto 7: Deshacer y rehacer (Pila)
+
+### Decisión: Pila con nodos
+Apilar y desapilar solo cambian la referencia `tope`: O(1) real, sin
+redimensionar. Reutiliza `Nodo`.
+
+### Reglas
+- Acción nueva: se apila en deshacer y **se vacía** rehacer.
+- Deshacer: la acción pasa de la pila deshacer a la pila rehacer.
+- Rehacer: la acción pasa de la pila rehacer a la pila deshacer.
+- Deshacer o rehacer con la pila vacía no hace nada.
+
+### Traza (pilas de base → tope)
+
+| Paso | Acción | Historial | Pila deshacer | Pila rehacer |
+|---|---|---|---|---|
+| 0 | inicio | [] | [] | [] |
+| 1 | agregar A | [A] | [agregar A] | [] |
+| 2 | agregar B | [A, B] | [agregar A, agregar B] | [] |
+| 3 | eliminar A | [B] | [agregar A, agregar B, eliminar A] | [] |
+| 4 | deshacer | [A, B] | [agregar A, agregar B] | [eliminar A] |
+| 5 | deshacer | [A] | [agregar A] | [eliminar A, agregar B] |
+| 6 | rehacer | [A, B] | [agregar A, agregar B] | [eliminar A] |
+| 7 | agregar C | [A, B, C] | [agregar A, agregar B, agregar C] | [] |
+| 8 | rehacer | [A, B, C] | [agregar A, agregar B, agregar C] | [] |
+
+Observaciones:
+- Paso 4: al deshacer "eliminar A", A vuelve a su posición original (al inicio).
+- Paso 5: deshacer "agregar B" quita B; en rehacer, B queda encima de eliminar A.
+- Paso 7: la acción nueva vació la pila rehacer; "eliminar A" se perdió.
+- Paso 8: rehacer con la pila vacía no hace nada.
+---------------------------------------------------------------------------------------------------------------------------------
+### Complejidad de Pila
+
+| Método | Complejidad | Por qué |
+|---|---|---|
+| `apilar` | O(1) | Cambia 2 referencias (`nuevo.siguiente` y `tope`) |
+| `desapilar` | O(1) | Mueve `tope` al siguiente |
+| `verTope` | O(1) | Solo lee `tope.dato` |
+| `estaVacia` | O(1) | Compara `cantidad` con 0 |
+| `tamanio` | O(1) | Devuelve `cantidad` |
+
+(`aArreglo` es O(n), pero es solo una ayuda para pruebas.)
+
+### Comparación programa vs. traza manual
+El programa coincidió con la traza manual en el historial y en el estado
+de las dos pilas en los ocho pasos. El último `rehacer` no hizo nada
+porque la acción nueva (agregar C) había vaciado la pila de rehacer.
+---------------------------------------------------------------------------------------------------------------------------------
