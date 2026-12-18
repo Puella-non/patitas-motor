@@ -423,3 +423,57 @@ Diferencia: 70.200 pesos de más descontados.
 
 Por qué es incorrecto: cada servicio de Esterilización y de Limpieza dental se descontó dos veces, una en su subcategoría y otra en Cirugías, o sea 0,9 × 0,9 = 0,81, y 780.000 × 0,81 = 631.800. Un paquete tiene un solo 10 % sobre el total. Con más niveles el error crece: un servicio a profundidad 4 se descontaría tres veces (0,9³ = 0,729). Por eso la suma recursiva (`sumarPrecios`) está separada del descuento (`precioPaquete`).
 ---------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------
+## MiniReto 11: El historial, de forma recursiva
+
+### Idea
+Una lista enlazada es un nodo seguido de otra lista más pequeña. El caso base es el nodo `null` (lista vacía) y la reducción es `nodo.siguiente`. Cada método público llama a una función auxiliar que recibe un nodo.
+
+| Método | Auxiliar | Caso base | Combinación |
+|---|---|---|---|
+| `tamanioRecursivo()` | `contarNodos(nodo)` | `null` → 0 | `1 + contarNodos(nodo.siguiente)` |
+| `costoTotalRecursivo()` | `sumarCostos(nodo)` | `null` → 0 | `nodo.dato.costo + sumarCostos(nodo.siguiente)` |
+| `buscarRecursivo(condicion)` | `buscarDesde(nodo, condicion)` | `null` → `null` | Si cumple, devuelve el dato; si no, sigue con `nodo.siguiente` |
+| `imprimirAlReves()` | `imprimirDesdeElFinal(nodo)` | `null` → no hace nada | Llama primero a `nodo.siguiente` y luego imprime |
+
+### Verificación contra las versiones iterativas
+Con los historiales de Lola, Toby y Mía, y con una lista vacía, cada método recursivo dio el mismo resultado que su equivalente iterativo (`obtenerTamanio`, suma con `recorrer` y `buscar`), incluyendo el caso en que no existe el elemento.
+
+### ¿Por qué la pila de llamadas imprime al revés?
+En `imprimirDesdeElFinal` el `console.log` va **después** de la llamada recursiva. La lista solo se recorre hacia adelante, así que las llamadas se apilan de la primera a la última atención: cada una queda en pausa esperando a la siguiente. Al llegar al `null` empieza a volver, y las llamadas se desapilan en orden LIFO: la última en entrar (la atención más reciente) es la primera en terminar, así que imprime primero. Cada llamada pendiente recuerda en su propio marco cuál nodo le toca imprimir, sin arreglo ni pila explícita: la pila de llamadas es la estructura auxiliar, solo que invisible.
+
+### Desbordamiento de pila con 100.000 atenciones
+Se generó una lista con 100.000 atenciones y se ejecutó `tamanioRecursivo()`.
+
+| Atenciones | `tamanioRecursivo()` | `obtenerTamanio()` (iterativo) |
+|---|---|---|
+| 1.000 | 1000 | 1000 |
+| 5.000 | 5000 | 5000 |
+| 10.000 | RangeError | 10000 |
+| 20.000 | RangeError | 20000 |
+| 100.000 | `RangeError: Maximum call stack size exceeded` | 100000 |
+
+(Valores de mi equipo con Node; el límite exacto cambia según la máquina, pero siempre es de unos pocos miles de llamadas.)
+
+Causa: cada llamada recursiva deja un marco en la pila de llamadas (parámetros, variables locales y a dónde volver), y ninguna termina hasta llegar al final de la lista. Con n nodos hay n marcos al mismo tiempo, o sea memoria O(n), y la pila tiene un tamaño máximo fijo. Al superarlo, JavaScript lanza `RangeError`. La versión iterativa usa un solo `actual` que avanza, memoria O(1), y no tiene ese límite.
+
+### Complejidad: iterativa vs. recursiva
+
+| Operación | Iterativa: tiempo | Iterativa: memoria | Recursiva: tiempo | Recursiva: memoria |
+|---|---|---|---|---|
+| Tamaño | O(n) recorriendo (O(1) con el contador `tamanio`) | O(1) | O(n) | O(n) |
+| Costo total | O(n) | O(1) | O(n) | O(n) |
+| Buscar | O(n) peor caso | O(1) | O(n) peor caso | O(n) peor caso (un solo marco si está en la cabeza) |
+| Imprimir al revés | O(n) | O(n) (necesita arreglo o pila explícita) | O(n) | O(n) (la pila de llamadas) |
+
+En tiempo son iguales. La diferencia está en la memoria: la recursión gasta O(n) en la pila de llamadas, que además es mucho más pequeña que el heap y se desborda.
+
+### Decisión: qué versión queda como oficial
+
+| Operación | Versión oficial | Justificación |
+|---|---|---|
+| Tamaño | `obtenerTamanio()` con el contador `tamanio` | O(1) en tiempo y memoria; `tamanioRecursivo()` queda solo como ejercicio |
+| Costo total | Iterativa (`recorrer`) | Misma velocidad, memoria O(1) y no se desborda con historiales largos |
+| Buscar | `buscar` iterativa | Memoria O(1) y sin riesgo de `RangeError`; la recursiva no aporta nada |
+| Imprimir al revés | `imprimirAlReves()` recursiva | La lista solo avanza hacia adelante: la iterativa necesitaría un arreglo o una pila explícita. El historial de una mascota tiene decenas de atenciones, muy lejos del límite de la pila. Si algún día supera unos miles, habría que cambiarla por la versión con arreglo |
+---------------------------------------------------------------------------------------------------------------------------------

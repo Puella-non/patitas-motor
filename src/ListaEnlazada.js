@@ -1,5 +1,40 @@
 const Nodo = require('./Nodo');
 
+
+// ---------- Auxiliares recursivas: reciben un nodo (caso base: nodo null) ----------
+function contarNodos(nodo) {
+  if (nodo === null) {
+    return 0;                                   // caso base: lista vacía
+  }
+  return 1 + contarNodos(nodo.siguiente);       // este nodo + los del resto
+}
+
+function sumarCostos(nodo) {
+  if (nodo === null) {
+    return 0;
+  }
+  return nodo.dato.costo + sumarCostos(nodo.siguiente);
+}
+
+function buscarDesde(nodo, condicion) {
+  if (nodo === null) {
+    return null;                                // llegué al final sin encontrar
+  }
+  if (condicion(nodo.dato)) {
+    return nodo.dato;                           // retorno temprano
+  }
+  return buscarDesde(nodo.siguiente, condicion);
+}
+
+function imprimirDesdeElFinal(nodo) {
+  if (nodo === null) {
+    return;
+  }
+  imprimirDesdeElFinal(nodo.siguiente);         // primero bajo hasta el último...
+  const a = nodo.dato;                          // ...y al volver imprimo, del último al primero
+  console.log(`${a.fecha} - ${a.motivo} (${a.veterinario}) - $${a.costo.toLocaleString('es-CO')}`);
+}
+
 class ListaEnlazada {
   constructor() {
     this.cabeza = null;
@@ -128,7 +163,21 @@ class ListaEnlazada {
     return null;                              // no existe: la lista no cambia
   }
 
-  
+    tamanioRecursivo() {
+    return contarNodos(this.cabeza);
+  }
+
+  costoTotalRecursivo() {
+    return sumarCostos(this.cabeza);
+  }
+
+  buscarRecursivo(condicion) {
+    return buscarDesde(this.cabeza, condicion);
+  }
+
+  imprimirAlReves() {
+    imprimirDesdeElFinal(this.cabeza);
+  }
 
 }
 

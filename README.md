@@ -18,6 +18,7 @@ node pruebas/cola.js       # MiniReto 5: pruebas de Cola
 node pruebas/editor.js     # MiniReto 7: pruebas de Pila y Editor
 node src/simulacion.js     # MiniReto 8: simulación completa de la mañana del sábado
 node pruebas/busquedas.js  # MiniReto 10: búsquedas, rutas y paquetes
+node pruebas/recursivas.js # MiniReto 11: métodos recursivos de ListaEnlazada y desbordamiento de pila
 ```
 
 ## Estructuras
