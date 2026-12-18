@@ -319,3 +319,15 @@ El programa coincidió con la traza manual en el historial y en el estado
 de las dos pilas en los ocho pasos. El último `rehacer` no hizo nada
 porque la acción nueva (agregar C) había vaciado la pila de rehacer.
 ---------------------------------------------------------------------------------------------------------------------------------
+## MiniReto 8: Patitas v0.2, la recepción completa
+
+### Tabla de estructuras del motor
+
+| Estructura | Principio | Uso en Patitas | Operaciones principales y complejidad |
+|---|---|---|---|
+| `Cola` | FIFO (el primero en llegar es el primero en salir) | `Recepcion` guarda en una cola a las mascotas que esperan: una para urgencias y otra para generales | `encolar` O(1), `desencolar` O(1), `verFrente` O(1), `estaVacia` O(1), `tamanio` O(1) |
+| `Pila` | LIFO (el último en entrar es el primero en salir) | `Editor` guarda las acciones para deshacer y rehacer (el último cambio es el primero que se revierte) | `apilar` O(1), `desapilar` O(1), `verTope` O(1), `estaVacia` O(1), `tamanio` O(1) |
+| `ListaEnlazada` | Secuencial (se recorre en orden, de la cabeza a la cola) | `RegistroClinico` guarda el historial de atenciones de cada mascota, en orden cronológico | `agregarAlFinal` O(1), `agregarAlInicio` O(1), `recorrer` O(n), `buscar` O(n), `insertarDespuesDe` O(n), `eliminar` O(n) |
+
+Las tres están hechas con `Nodo`.
+---------------------------------------------------------------------------------------------------------------------------------
