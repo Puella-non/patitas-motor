@@ -367,3 +367,59 @@ Cirugías no tiene servicios propios y tiene dos subcategorías: Esterilización
 
 La pila llega como máximo a 2 llamadas a la vez (la profundidad de Cirugías). Cada llamada espera el resultado de la de arriba, igual que una `Pila` LIFO: la última en entrar es la primera en salir.
 ---------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------
+## MiniReto 10: Buscar en profundidad: rutas y paquetes
+
+### Diseño de cada función
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| `buscarServicio(categoria, nombre)` | El servicio está en `categoria.servicios`: lo devuelve. Sin subcategorías y sin coincidencia: `null` | `buscarServicio(sub, nombre)` en cada subcategoría | Si el resultado no es `null`, lo devuelve de inmediato (retorno temprano) y no revisa las demás subcategorías |
+| `rutaDeServicio(categoria, nombre)` | El servicio está aquí: `[categoria.nombre, nombre]`. Si no está: `null` | `rutaDeServicio(sub, nombre)` en cada subcategoría | Si la ruta no es `null`, le antepone `categoria.nombre` con `[categoria.nombre, ...ruta]` |
+| `sumarPrecios(categoria)` (auxiliar) | Sin subcategorías: suma solo los precios propios | `sumarPrecios(sub)` en cada subcategoría | Precios propios + suma de cada subcategoría, sin descuento |
+| `precioPaquete(categoria)` (principal) | No es recursiva | Llama una sola vez a `sumarPrecios` | `sumarPrecios(categoria) * 0.9`: el descuento se aplica una vez, al final |
+| `serviciosEnRango(categoria, min, max)` | Sin subcategorías: devuelve solo sus servicios dentro del rango (o `[]`) | `serviciosEnRango(sub, min, max)` en cada subcategoría | Une los arreglos de cada rama con `push(...)` |
+
+### Resultados
+
+| Prueba | Resultado |
+|---|---|
+| `rutaDeServicio(catalogo, "Rabia")` (primer nivel) | `["Patitas", "Vacunas", "Rabia"]` |
+| `rutaDeServicio(catalogo, "Gata")` (más profundo) | `["Patitas", "Cirugías", "Esterilización", "Gata"]` |
+| `rutaDeServicio(catalogo, "Peluquería")` (no existe) | `null` |
+| `precioPaquete(Cirugías)` | 780.000 - 10 % = **702.000** |
+| `serviciosEnRango(catalogo, 80000, 150000)` | Consulta a domicilio, Dermatología, Cardiología, Con anestesia, Triple felina (5 servicios) |
+
+`buscarServicio` se detiene al encontrar el servicio: en la prueba, una categoría "trampa" ubicada después de la rama donde está el servicio nunca fue visitada.
+
+---------------------------------------------------------------------------------------------------------------------------------
+### Error común: aplicar el descuento en cada llamada recursiva
+
+Versión incorrecta (el `* 0.9` queda dentro de la recursión):
+
+```js
+function precioPaqueteMal(categoria) {
+  let total = 0;
+  for (const servicio of categoria.servicios) total += servicio.precio;
+  for (const sub of categoria.subcategorias) total += precioPaqueteMal(sub);
+  return total * 0.9;                        // ← se descuenta en CADA llamada
+}
+```
+
+Traza con `Cirugías`:
+
+| Llamada | Suma que recibe | Devuelve (× 0,9) |
+|---|---|---|
+| `Esterilización` | 280.000 + 350.000 = 630.000 | 567.000 |
+| `Limpieza dental` | 150.000 | 135.000 |
+| `Cirugías` | 0 + 567.000 + 135.000 = 702.000 | **631.800** |
+
+| Versión | Resultado |
+|---|---|
+| Correcta (descuento una vez) | 780.000 × 0,9 = **702.000** |
+| Incorrecta (descuento en cada llamada) | **631.800** |
+
+Diferencia: 70.200 pesos de más descontados.
+
+Por qué es incorrecto: cada servicio de Esterilización y de Limpieza dental se descontó dos veces, una en su subcategoría y otra en Cirugías, o sea 0,9 × 0,9 = 0,81, y 780.000 × 0,81 = 631.800. Un paquete tiene un solo 10 % sobre el total. Con más niveles el error crece: un servicio a profundidad 4 se descontaría tres veces (0,9³ = 0,729). Por eso la suma recursiva (`sumarPrecios`) está separada del descuento (`precioPaquete`).
+---------------------------------------------------------------------------------------------------------------------------------

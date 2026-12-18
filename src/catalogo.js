@@ -61,7 +61,83 @@ function profundidad(categoria) {
   return 1 + maxSub;                           // sin subcategorías: 1 + 0 = 1
 }
 
-module.exports = { catalogo, contarServicios, listarCatalogo, profundidad };
+// Busca un servicio por nombre; se detiene en cuanto lo encuentra
+function buscarServicio(categoria, nombre) {
+  for (const servicio of categoria.servicios) {
+    if (servicio.nombre === nombre) {
+      return servicio;                         // encontrado: retorno temprano
+    }
+  }
+
+  for (const sub of categoria.subcategorias) {
+    const encontrado = buscarServicio(sub, nombre);
+    if (encontrado !== null) {
+      return encontrado;                       // no sigo con las demás subcategorías
+    }
+  }
+
+  return null;                                 // no está en esta rama
+}
+
+// Ruta completa hasta el servicio, o null si no existe
+function rutaDeServicio(categoria, nombre) {
+  for (const servicio of categoria.servicios) {
+    if (servicio.nombre === nombre) {
+      return [categoria.nombre, servicio.nombre];   // caso base: está aquí
+    }
+  }
+
+  for (const sub of categoria.subcategorias) {
+    const ruta = rutaDeServicio(sub, nombre);
+    if (ruta !== null) {
+      return [categoria.nombre, ...ruta];      // anteponer esta categoría a la ruta
+    }
+  }
+
+  return null;
+}
+
+// Auxiliar recursiva: suma de precios SIN descuento
+function sumarPrecios(categoria) {
+  let total = 0;
+
+  for (const servicio of categoria.servicios) {
+    total += servicio.precio;
+  }
+
+  for (const sub of categoria.subcategorias) {
+    total += sumarPrecios(sub);
+  }
+
+  return total;
+}
+
+// Principal: suma todo y aplica el 10 % de descuento una sola vez, al final
+function precioPaquete(categoria) {
+  return sumarPrecios(categoria) * 0.9;
+}
+
+// Todos los servicios con precio entre min y max (inclusive), en cualquier nivel
+function serviciosEnRango(categoria, min, max) {
+  const encontrados = [];
+
+  for (const servicio of categoria.servicios) {
+    if (servicio.precio >= min && servicio.precio <= max) {
+      encontrados.push(servicio);
+    }
+  }
+
+  for (const sub of categoria.subcategorias) {
+    encontrados.push(...serviciosEnRango(sub, min, max));   // + los de cada subcategoría
+  }
+
+  return encontrados;
+}
+
+module.exports = {
+  catalogo, contarServicios, listarCatalogo, profundidad,
+  buscarServicio, rutaDeServicio, precioPaquete, serviciosEnRango
+};
 
 // ---------- Ejecución ----------
 if (require.main === module) {

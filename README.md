@@ -17,6 +17,7 @@ node pruebas/borde.js      # MiniReto 3: pruebas de casos borde
 node pruebas/cola.js       # MiniReto 5: pruebas de Cola
 node pruebas/editor.js     # MiniReto 7: pruebas de Pila y Editor
 node src/simulacion.js     # MiniReto 8: simulación completa de la mañana del sábado
+node pruebas/busquedas.js  # MiniReto 10: búsquedas, rutas y paquetes
 ```
 
 ## Estructuras
