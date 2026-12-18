@@ -331,3 +331,39 @@ porque la acción nueva (agregar C) había vaciado la pila de rehacer.
 
 Las tres están hechas con `Nodo`.
 ---------------------------------------------------------------------------------------------------------------------------------
+## MiniReto 9: El catálogo de servicios anidado
+
+### Diseño de cada función (antes de programar)
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| `contarServicios(categoria)` | Categoría sin subcategorías: el `for...of` no se ejecuta y devuelve solo `servicios.length` | Cada subcategoría es una categoría más pequeña: `contarServicios(sub)` | Sumar los servicios propios + el resultado de cada subcategoría |
+| `listarCatalogo(categoria, nivel)` | Categoría sin subcategorías: imprime su nombre y sus servicios, y no hace más llamadas | Cada subcategoría se lista con `nivel + 1` | No devuelve nada: la combinación es el orden de impresión (nombre, servicios, luego subcategorías) y la sangría `" ".repeat(nivel * 2)` |
+| `profundidad(categoria)` | Categoría sin subcategorías: profundidad 1 (`1 + 0`) | `profundidad(sub)` de cada subcategoría | `1 +` la mayor de las profundidades de las subcategorías |
+
+### Resultados
+
+| Catálogo | `contarServicios` | `profundidad` |
+|---|---|---|
+| Original | 9 | 3 |
+| Con "Oftalmología" dentro de "Especializada" | 10 | 4 |
+
+Las tres funciones se actualizaron sin cambiar el código, porque recorren la estructura sin importar cuántos niveles tenga.
+
+---------------------------------------------------------------------------------------------------------------------------------
+### Traza de la pila de llamadas: `contarServicios(Cirugías)`
+
+Cirugías no tiene servicios propios y tiene dos subcategorías: Esterilización (2 servicios) y Limpieza dental (1 servicio).
+
+| Paso | Qué ocurre | Pila de llamadas (base → tope) | Devuelve |
+|---|---|---|---|
+| 1 | Se llama `contarServicios(Cirugías)`; `total = 0`; empieza el `for...of` | Cirugías | |
+| 2 | Primera subcategoría: se llama `contarServicios(Esterilización)`; `total = 2`; no tiene subcategorías | Cirugías → Esterilización | |
+| 3 | Esterilización termina y sale de la pila | Cirugías | 2 |
+| 4 | Cirugías: `total = 0 + 2 = 2`; segunda subcategoría: se llama `contarServicios(Limpieza dental)`; `total = 1` | Cirugías → Limpieza dental | |
+| 5 | Limpieza dental termina y sale de la pila | Cirugías | 1 |
+| 6 | Cirugías: `total = 2 + 1 = 3`; el `for...of` termina | Cirugías | 3 |
+| 7 | Cirugías sale de la pila | (vacía) | 3 |
+
+La pila llega como máximo a 2 llamadas a la vez (la profundidad de Cirugías). Cada llamada espera el resultado de la de arriba, igual que una `Pila` LIFO: la última en entrar es la primera en salir.
+---------------------------------------------------------------------------------------------------------------------------------
